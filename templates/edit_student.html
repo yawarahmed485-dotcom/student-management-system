@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>Student Management System</h1>
+        <p>Student Management Module</p>
+    </header>
+
+    <main>
+        <section class="form-card">
+            <h2>Edit Student</h2>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <label>Full Name</label>
+                <input type="text" name="name"
+                       value="{{ student.name }}" required>
+
+                <label>Roll Number</label>
+                <input type="text" name="roll_number"
+                       value="{{ student.roll_number }}" required>
+
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       value="{{ student.email }}" required>
+
+                <label>Department</label>
+                <select name="department" required>
+
+                    {% for dept in [
+                        'Computer Science',
+                        'Software Engineering',
+                        'Information Technology',
+                        'Artificial Intelligence',
+                        'Data Science',
+                        'Cyber Security'
+                    ] %}
+
+                    <option value="{{ dept }}"
+                        {% if student.department == dept %}
+                            selected
+                        {% endif %}>
+                        {{ dept }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label>Semester</label>
+                <input type="number" name="semester"
+                       min="1" max="8"
+                       value="{{ student.semester }}" required>
+
+                <div class="form-actions">
+                    <button type="submit">Update Student</button>
+                    <a href="{{ url_for('home') }}">Cancel</a>
+                </div>
+
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        Student Management System | Cloud Computing Project
+    </footer>
+
+</body>
+</html>
