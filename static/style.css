@@ -190,3 +190,116 @@ footer {
 .btn-delete:hover {
     background: #b91c1c;
 }
+
+/* =========================================
+   Version 2.1 - Dashboard Analytics
+   ========================================= */
+
+header .release-version {
+    color: #86efac;
+    font-weight: bold;
+    font-size: 16px;
+    margin-top: 12px;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.analytics-grid .summary {
+    margin-bottom: 0;
+    padding: 22px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.analytics-grid .summary:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.analytics-grid .summary p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: bold;
+    color: #475569;
+}
+
+.analytics-grid .summary h2 {
+    font-size: 36px;
+    margin: 12px 0;
+}
+
+.analytics-grid .summary small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Department analytics */
+
+.analytics-grid .departments-card {
+    border-left-color: #16a34a;
+}
+
+.analytics-grid .departments-card h2 {
+    color: #16a34a;
+}
+
+/* Average semester analytics */
+
+.analytics-grid .semester-card {
+    border-left-color: #9333ea;
+}
+
+.analytics-grid .semester-card h2 {
+    color: #9333ea;
+}
+
+/* Search results analytics */
+
+.analytics-grid .matching-card {
+    border-left-color: #d97706;
+}
+
+.analytics-grid .matching-card h2 {
+    color: #d97706;
+}
+
+/* Tablet layout */
+
+@media (max-width: 1000px) {
+    .analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+
+    main {
+        padding: 0 12px;
+    }
+
+    .records {
+        padding: 15px;
+    }
+}

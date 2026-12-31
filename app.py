@@ -26,16 +26,26 @@ def home():
         (f"%{search}%", f"%{search}%")
     ).fetchall()
 
-    total = conn.execute(
-        "SELECT COUNT(*) FROM students"
-    ).fetchone()[0]
+    # Dashboard analytics
+    statistics = conn.execute(
+        """
+        SELECT
+            COUNT(*) AS total,
+            COUNT(DISTINCT department) AS total_departments,
+            COALESCE(AVG(semester), 0) AS average_semester
+        FROM students
+        """
+    ).fetchone()
 
     conn.close()
 
     return render_template(
         "index.html",
         students=students,
-        total=total,
+        total=statistics["total"],
+        total_departments=statistics["total_departments"],
+        average_semester=round(statistics["average_semester"], 1),
+        matching_records=len(students),
         search=search
     )
 

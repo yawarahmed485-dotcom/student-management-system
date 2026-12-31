@@ -127,3 +127,111 @@ def test_student_not_found(client):
     response = client.get("/edit/999")
 
     assert response.status_code == 404
+
+# ==========================================
+# Version 2.1 - Dashboard Analytics Tests
+# ==========================================
+
+
+def test_analytics_empty_database(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert b'id="total-students">0</h2>' in response.data
+    assert b'id="total-departments">0</h2>' in response.data
+    assert b'id="average-semester">0.0</h2>' in response.data
+    assert b'id="matching-records">0</h2>' in response.data
+
+
+def test_analytics_total_students(client):
+    client.post("/add", data=student_data())
+
+    second = student_data()
+    second["name"] = "Ahmed Khan"
+    second["roll_number"] = "CS-002"
+    second["email"] = "ahmed@example.com"
+
+    client.post("/add", data=second)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert b'id="total-students">2</h2>' in response.data
+
+
+def test_analytics_total_departments(client):
+    client.post("/add", data=student_data())
+
+    second = student_data()
+    second["roll_number"] = "SE-002"
+    second["department"] = "Software Engineering"
+
+    client.post("/add", data=second)
+
+    third = student_data()
+    third["roll_number"] = "CS-003"
+
+    client.post("/add", data=third)
+
+    response = client.get("/")
+
+    assert b'id="total-students">3</h2>' in response.data
+    assert b'id="total-departments">2</h2>' in response.data
+
+
+def test_analytics_average_semester(client):
+    first = student_data()
+    first["semester"] = "3"
+
+    client.post("/add", data=first)
+
+    second = student_data()
+    second["roll_number"] = "CS-002"
+    second["semester"] = "6"
+
+    client.post("/add", data=second)
+
+    response = client.get("/")
+
+    assert b'id="average-semester">4.5</h2>' in response.data
+
+
+def test_analytics_matching_records(client):
+    client.post("/add", data=student_data())
+
+    second = student_data()
+    second["name"] = "Ahmed Khan"
+    second["roll_number"] = "CS-002"
+
+    client.post("/add", data=second)
+
+    response = client.get("/?search=Ali")
+
+    assert b'id="total-students">2</h2>' in response.data
+    assert b'id="matching-records">1</h2>' in response.data
+
+    response = client.get("/?search=Unknown")
+
+    assert b'id="matching-records">0</h2>' in response.data
+
+
+def test_analytics_after_edit_and_delete(client):
+    client.post("/add", data=student_data())
+
+    updated = student_data()
+    updated["semester"] = "7"
+
+    client.post("/edit/1", data=updated)
+
+    response = client.get("/")
+
+    assert b'id="average-semester">7.0</h2>' in response.data
+
+    client.post("/delete/1")
+
+    response = client.get("/")
+
+    assert b'id="total-students">0</h2>' in response.data
+    assert b'id="total-departments">0</h2>' in response.data
+    assert b'id="average-semester">0.0</h2>' in response.data
+    assert b'id="matching-records">0</h2>' in response.data
