@@ -1,0 +1,77 @@
+name: Docker Portability Verification
+
+on:
+  push:
+    branches:
+      - 'docs/final-project'
+  workflow_dispatch:
+    
+permissions:
+  contents: read
+
+jobs:
+  verify-published-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      IMAGE: yawarahmed485/student-management-system:jenkins-11
+
+    steps:
+      - name: Verify independent environment
+        run: |
+          uname -a
+          docker --version
+          docker image ls
+
+      - name: Pull published Docker Hub image
+        run: docker pull "$IMAGE"
+
+      - name: Inspect downloaded image
+        run: |
+          docker image inspect "$IMAGE" \
+            --format='Image ID: {{.Id}}'
+          docker image ls "$IMAGE"
+
+      - name: Run automated tests inside downloaded image
+        run: docker run --rm "$IMAGE" python -m pytest -v
+
+      - name: Start downloaded container
+        run: |
+          docker run -d \
+            --name portability-check \
+            -p 8080:5000 \
+            -e PORT=5000 \
+            "$IMAGE"
+
+      - name: Verify application health
+        run: |
+          curl --fail \
+            --retry 15 \
+            --retry-delay 2 \
+            --retry-all-errors \
+            --max-time 5 \
+            http://localhost:8080/health
+
+      - name: Verify Version 2.1 dashboard
+        run: |
+          curl --fail http://localhost:8080/ -o homepage.html
+          grep -q 'Version 2.1' homepage.html
+          grep -q 'id="total-students"' homepage.html
+          grep -q 'id="total-departments"' homepage.html
+          grep -q 'id="average-semester"' homepage.html
+          grep -q 'id="matching-records"' homepage.html
+          echo "Version 2.1 dashboard verified successfully."
+
+      - name: Verify running container
+        run: docker ps
+
+      - name: Display container logs
+        if: always()
+        run: docker logs portability-check || true
+
+      - name: Stop and remove container
+        if: always()
+        run: |
+          docker stop portability-check || true
+          docker rm portability-check || true
