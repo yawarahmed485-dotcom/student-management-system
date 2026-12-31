@@ -10,19 +10,49 @@
 </head>
 <body>
 
- <header>
-    <h1>Student Management System</h1>
-    <p style="color: green; font-weight: bold;">
-    Version 2.0 | Automated DevOps Release
-</p>
-    <p>Welcome to the Student Management Portal. Manage your academic records with ease.</p>
-    <p>Cloud Computing and DevOps Project</p>
-</header>
+    <header>
+        <h1>Student Management System</h1>
+
+        <p class="release-version">
+            Version 2.1 | Dashboard Analytics
+        </p>
+
+        <p>Welcome to the Student Management Portal. Manage your academic records with ease.</p>
+
+        <p>Cloud Computing and DevOps Project</p>
+    </header>
+
     <main>
-        <div class="summary">
-            <p>Total Students</p>
-            <h2>{{ total }}</h2>
-        </div>
+
+        <!-- Dashboard Analytics -->
+        <section class="analytics-grid"
+                 aria-label="Dashboard Analytics">
+
+            <div class="summary">
+                <p>Total Students</p>
+                <h2 id="total-students">{{ total }}</h2>
+                <small>All registered students</small>
+            </div>
+
+            <div class="summary departments-card">
+                <p>Total Departments</p>
+                <h2 id="total-departments">{{ total_departments }}</h2>
+                <small>Unique academic departments</small>
+            </div>
+
+            <div class="summary semester-card">
+                <p>Average Semester</p>
+                <h2 id="average-semester">{{ "%.1f"|format(average_semester) }}</h2>
+                <small>Average across all students</small>
+            </div>
+
+            <div class="summary matching-card">
+                <p>Matching Records</p>
+                <h2 id="matching-records">{{ matching_records }}</h2>
+                <small>Students matching current search</small>
+            </div>
+
+        </section>
 
         <section class="records">
             <h2>Student Records</h2>
@@ -90,6 +120,7 @@
                 </tbody>
             </table>
         </section>
+
     </main>
 
     <footer>
